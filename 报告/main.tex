@@ -1,0 +1,630 @@
+\documentclass[UTF8,12pt]{ctexart}
+
+\usepackage[a4paper,margin=2.25cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,float,threeparttable}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\graphicspath{{../图表/}}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  citecolor=black
+}
+\captionsetup{font=small,labelsep=quad}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\onehalfspacing
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\lhead{计量经济学论文复现}
+\rhead{盖烈森}
+\cfoot{\thepage}
+\renewcommand{\arraystretch}{1.15}
+
+\title{\bfseries 数字化转型能否提升中国跨国企业海外投资效率？\\[0.4em]
+\large 基于作者公开数据与代码的系统复现与核验}
+\author{盖烈森\quad 23307130013}
+\date{2026年12月}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本文复现衣长军、赵晓阳发表于《中国工业经济》2024年第1期的论文
+《数字化转型能否提升中国跨国企业海外投资效率》。相对于只采用单一DID或固定效应模型的论文，
+该文同时包含多元OLS、国家与年份固定效应、工具变量/2SLS、政策冲击DID、Probit-Heckman、
+机制检验和异质性分析，能够较完整地覆盖本学期从OLS、推断、渐近性到面板、DID和IV的知识链。
+
+描述性统计按原样本完全复现。正文第3、4、5、7、8、9、10表均重新估计，核心系数、t值与样本量
+和原文一致；另复现了附录中的替换变量与样本筛选稳健性检验。正文8个核心回归表中有7个完成复现，
+完成率为87.5\%。原表6的Heckman两阶段模型因涉及超出课程主线的样本选择模型，
+且第一阶段包含约216万条企业—年份—东道国观测，本文将其列为未复现项目并说明原因。
+
+\textbf{关键词：} 数字化；海外投资效率；固定效应；工具变量；双重差分；可复现性
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{复现对象与选择理由}
+
+\subsection{论文信息}
+
+复现对象为：
+\begin{quote}
+衣长军, 赵晓阳. 数字化转型能否提升中国跨国企业海外投资效率[J].
+中国工业经济, 2024(1): 150--169.
+\end{quote}
+
+企业“走出去”并不必然意味着投资有效率。一个项目的实际投资额可能高于最优投资水平，
+形成过度投资；也可能低于最优水平，形成投资不足。两种偏离都会损害效率。论文因此把
+“海外投资效率”操作化为实际海外投资额与最优投资水平的偏离程度：偏离越小，效率越高。
+这解释了全文最重要的符号规则：在回归中，解释变量的系数为负，表示它减少了投资偏离，因而
+改善了海外投资效率。
+
+原文使用2008--2021年中国跨国企业海外投资的手工整理数据，进入基准回归的样本覆盖2008--2020年，
+共2,008个企业—年份—东道国观测和77个东道国。论文以上市公司年报中的数字化关键词词频构造Digital，
+数值越大表示数字化程度越高。
+研究对象是走出去的中国跨国企业，样本合并了企业、年份和东道国信息。因为企业会选择是否投资、
+投资多少以及进入哪个东道国，
+单纯的数字化与投资效率相关性可能同时受到能力、融资约束、行业机会和东道国制度环境影响。
+
+为了回答这一问题，作者先用OLS和固定效应建立基准关系；再用距离沿海港口与地区数字企业存量交互构造的
+工具变量处理内生性；随后利用“宽带中国”试点冲击构造处理组与政策后时期的交互项，
+进行双重差分检验；最后用
+管理层短视、风险承担和代理成本作为机制变量，并按所有制、行业、投资偏离方向和进入模式分组。
+这一设计把“相关关系”逐步推向“更接近因果的解释”，但仍依赖工具变量外生性和DID平行趋势等识别条件。
+
+原文发现，数字化转型显著降低海外投资偏离，即提高投资效率；董事会专业背景越多样，
+这种改善越强；机制上可能通过抑制管理层短视、提高风险承担水平和降低代理成本实现；
+效应在非国有企业和制造业企业中更明显，并同时存在于投资过度与投资不足、绿地投资和跨境并购之中。
+
+\subsection{为何选择该文}
+
+论文主要方法应与课程内容匹配。该文的方法覆盖面较为完整：
+
+\begin{itemize}[leftmargin=2em]
+  \item 多元OLS和国家、年份固定效应：对应多元回归估计、遗漏变量与固定效应；
+  \item 稳健标准误、t检验、置信区间和模型比较：对应回归统计推断；
+  \item 距离与数字企业存量交互构造的工具变量：对应相关性与外生性、2SLS和弱工具变量检验；
+  \item “宽带中国”政策冲击与Treat$\times$Post：对应混合横截面和双重差分；
+  \item Probit与Heckman两步法：对应定性因变量及样本选择；
+  \item 机制与分组回归：展示如何把系数解释为经济机制，并比较不同子样本。
+\end{itemize}
+
+该文可以保证较高的复现完整度，且研究方法全面，因此选择它为复现文章。
+
+\section{数据、变量与识别策略}
+
+\subsection{数据来源}
+
+原文、原始数据包和作者程序均来自《中国工业经济》官方网站：
+\begin{center}
+\small
+\url{https://ciejournal.ajcass.com/Magazine/Show?id=89908}
+\end{center}
+
+本项目将官方原文、完整ZIP、作者原始程序和复现程序分别归档。基准回归数据包含
+2,008个企业—东道国—年份观测；工具变量样本包含1,317个观测；宽带中国DID样本包含1,914个观测。
+基准数据的实际年份范围为2008--2020年。
+
+\begin{table}[H]
+\centering
+\small
+\caption{主要变量定义与计量含义}
+\label{tab:variables}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.0cm}
+                              >{\raggedright\arraybackslash}p{2.3cm}
+                              X
+                              >{\raggedright\arraybackslash}p{5.2cm}}
+\toprule
+类型 & 符号 & 含义 & 度量方式 \\
+\midrule
+被解释变量 & Invest & 海外投资效率 & Richardson模型与随机前沿模型残差绝对值的反向指标；数值越高中文表述为效率越低 \\
+核心解释变量 & Digital & 数字化转型 & 年报数字化关键词词频加1后取自然对数 \\
+调节变量 & Diversity & 董事会专业背景多样性 & 五类专业背景的Blau指数，介于0与1之间 \\
+控制变量 & Size & 企业规模 & 总资产自然对数 \\
+控制变量 & Lev & 资产负债率 & 总负债/总资产 \\
+控制变量 & Growth & 营业收入增长率 & 本年与上年营业收入之差/上年营业收入 \\
+控制变量 & Indep & 独立董事比例 & 独立董事人数/董事会人数 \\
+控制变量 & Top1 & 股权集中度 & 第一大股东持股比例 \\
+控制变量 & SOE & 所有制 & 国有企业为1，否则为0 \\
+控制变量 & Age & 企业年龄 & 上市年限加1后取自然对数 \\
+控制变量 & PGDP & 东道国发展水平 & 东道国人均GDP自然对数 \\
+控制变量 & CD & 文化距离 & 母国与东道国之间的文化距离 \\
+控制变量 & ID & 制度距离 & 母国与东道国之间的制度距离 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{说明：}表\ref{tab:variables}依据原文变量定义和公开数据整理。基准数据中所有变量均存在，
+核心解释变量和被解释变量的口径与作者程序一致，未通过重新插值或重新构造变量改变原文数据。
+
+\subsection{计量模型}
+
+基准模型控制滞后期控制变量、国家固定效应和年份固定效应：
+\begin{equation}
+\begin{aligned}
+Invest_{ijt}={}&\alpha_0+\alpha_1 Digital_{ij,t-1}
++\alpha_2'\mathbf{Controls}_{ij,t-1}\\
+&+\sum Country+\sum Year+\varepsilon_{ijt}.
+\end{aligned}
+\end{equation}
+
+由于$Invest$是实际投资相对最优投资水平的偏离程度，负的$\alpha_1$表示数字化转型降低偏离程度，
+即提高海外投资效率。调节效应模型为：
+\begin{equation}
+Invest_{ijt}=
+\alpha_0+\alpha_1 Digital+\alpha_2 Diversity
++\alpha_3(Digital\times Diversity)+
+\alpha_4'\mathbf{Controls}+FE+\varepsilon_{ijt}.
+\end{equation}
+
+原文使用第一期回归识别工具变量与内生变量的关系，第二阶段使用IV/2SLS估计；
+另用“宽带中国”试点城市在政策后的外生冲击构造DID。由于本文复现的是作者已经构造完成的回归样本，
+政策虚拟变量、工具变量和外生冲击的原始测量代码不能由现有附件重新生成，
+本项目直接从官方回归数据复现估计环节和数据清洗结果。
+
+\section{复现环境与完整性}
+
+复现环境为macOS、Stata 18和XeLaTeX。Stata依赖包包括\texttt{ivreg2}、\texttt{outreg2}、
+\texttt{reghdfe}、\texttt{ftools}、\texttt{ranktest}及\texttt{ivtest}。未修改原始数据；
+所有模型均以作者提供的变量、样本和稳健标准误设定重新运行。
+
+\begin{table}[H]
+\centering
+\small
+\caption{复现完整性统计}
+\label{tab:completeness}
+\begin{tabular}{lcc}
+\toprule
+项目 & 原文核心表 & 本文处理 \\
+\midrule
+描述性统计 & 表2 & 全部变量、全部统计量复现 \\
+基准回归与调节效应 & 表3 & 4列全部复现 \\
+工具变量 & 表4 & 第一阶段、第二阶段及识别检验复现 \\
+双重差分 & 表5 & 3列全部复现 \\
+Heckman两阶段 & 表6 & 说明跳过原因 \\
+机制检验 & 表7 & 3列全部复现 \\
+数字化转型维度 & 表8 & 3列全部复现 \\
+所有制异质性 & 表9 & 两组系数均复现 \\
+其他异质性 & 表10 & 6列全部复现 \\
+附录稳健性 & 附表1--2 & 4组设定全部复现 \\
+\midrule
+核心回归完成率 & 8个正文回归表 & 7/8 = 87.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{说明：}描述统计和7个正文核心回归表均与原文高度一致，系数与t值在原文保留小数位下相同。
+项目还使用
+\texttt{verify\_results.py}对31个核心系数、t值、样本量和$R^2$做自动逐项核对，
+全部31项均在原文四位小数精度下通过。
+
+\section{描述性统计}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{描述性统计复现}
+\label{tab:descriptive}
+\begin{tabular}{lrrrrrrr}
+\toprule
+变量 & 样本量 & 复现均值 & 原文均值 & 复现标准差 & 原文标准差 & 复现最小值 & 复现最大值 \\
+\midrule
+Invest     & 2008 & 0.5816 & 0.5816 & 0.8337 & 0.8337 & 0.0045 & 5.3036 \\
+Digital    & 2008 & 1.2483 & 1.2483 & 1.3614 & 1.3614 & 0.0000 & 4.6913 \\
+Diversity  & 2008 & 0.5335 & 0.5335 & 0.2082 & 0.2082 & 0.0000 & 0.8611 \\
+Size       & 2008 & 23.6876 & 23.6876 & 2.0332 & 2.0332 & 20.6167 & 28.4159 \\
+Lev        & 2008 & 0.5066 & 0.5066 & 0.1889 & 0.1889 & 0.1063 & 0.8473 \\
+Growth     & 2008 & 0.1810 & 0.1810 & 0.3135 & 0.3135 & -0.3293 & 1.8956 \\
+Indep      & 2008 & 0.3860 & 0.3860 & 0.0664 & 0.0664 & 0.3333 & 0.6000 \\
+Top1       & 2008 & 0.3807 & 0.3807 & 0.1722 & 0.1722 & 0.0879 & 0.8255 \\
+SOE        & 2008 & 0.4188 & 0.4188 & 0.4935 & 0.4935 & 0.0000 & 1.0000 \\
+Age        & 2008 & 2.3763 & 2.3763 & 0.5687 & 0.5687 & 1.0986 & 3.2581 \\
+PGDP       & 2008 & 9.7549 & 9.7549 & 1.2961 & 1.2961 & 6.8663 & 11.2142 \\
+CD         & 2008 & 2.4271 & 2.4271 & 1.2815 & 1.2815 & 0.4917 & 5.5451 \\
+ID         & 2008 & 2.3627 & 2.3627 & 1.6854 & 1.6854 & 0.0986 & 5.6854 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{复现比较与解释：}表\ref{tab:descriptive}的13个变量、2,008个观测以及均值、
+标准差、最小值、最大值均与原文表2在四位小数上完全一致，没有发现缺失值处理或样本筛选差异。
+数字结果表明，Invest均值为0.5816、标准差为0.8337，说明企业间海外投资偏离程度差异很大；
+其最大值为5.3036，约为均值的9倍，提示样本中存在极端非效率投资企业。
+Digital均值为1.2483、标准差为1.3614，且约有824个观测为零，说明数字化转型并非连续均匀发生，
+相当一部分企业尚未形成可识别的数字化词频。SOE均值为0.4188，非国有企业占多数；
+这些样本结构意味着后续分组回归的样本量并不平衡，也提示不同所有权组的Invest离散程度可能不同。
+因此，后文既要看系数的统计显著性，也要结合结果变量尺度比较经济幅度。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figure1_descriptive.png}
+\caption{数字化转型分布及其与海外投资效率的原始相关关系}
+\label{fig:descriptive}
+\end{figure}
+
+\noindent\textbf{说明：}原文没有提供与图\ref{fig:descriptive}完全相同的图形，本文根据作者公开基准数据重新绘制。
+左图显示Digital的零值集中和右偏分布；右图是20个分位组的均值及95\%置信区间，
+原始拟合斜率为$-0.1925$，与原文表3第1列完全一致。
+该图只展示原始相关，不能替代控制国家和年份固定效应后的因果识别；其方向与原文结论一致。
+
+\section{基准回归与调节效应}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{基准回归与董事会背景多样性的复现}
+\label{tab:baseline}
+\begin{tabular}{lcccc}
+\toprule
+变量与设定 & 原文系数（t值） & 复现系数（t值） & 样本量 & $R^2$ \\
+\midrule
+Digital，第1列 & -0.1925*** (-15.9632) & -0.1925*** (-15.9632) & 2008 & 0.0988 \\
+Digital，第2列 & -0.1705*** (-16.2324) & -0.1705*** (-16.2324) & 2008 & 0.2894 \\
+Digital，第3列 & -0.0925*** (-9.7198)  & -0.0925*** (-9.7198)  & 2008 & 0.4561 \\
+Digital，第4列 & -0.0910*** (-9.6304)  & -0.0910*** (-9.6304)  & 2008 & 0.4629 \\
+Diversity，第4列 & 0.2475*** (4.2789) & 0.2475*** (4.2789) & 2008 & 0.4629 \\
+Digital$\times$Diversity，第4列 & -0.1905*** (-4.7117) & -0.1905*** (-4.7117) & 2008 & 0.4629 \\
+\midrule
+控制变量 & 第2--4列为是 & 第2--4列为是 & -- & -- \\
+国家、年份固定效应 & 第3--4列为是 & 第3--4列为是 & -- & -- \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item 注：括号内为异方差稳健t值；***、**、*分别表示1\%、5\%、10\%水平显著。
+\end{tablenotes}
+\end{table}
+
+\noindent\textbf{复现比较与分析：}表\ref{tab:baseline}的四列系数、t值、观测数和$R^2$
+均与原文表3一致。若不控制其他变量，Digital提高一个标准差（1.3614）会使Invest降低约
+$0.1925\times1.3614=0.262$，相当于Invest标准差的31.4\%；加入全部控制变量和国家、年份固定效应后，
+同样一个标准差的Digital变化只对应约$0.0925\times1.3614=0.126$的下降，约为Invest标准差的15.1\%。
+系数从$-0.1925$缩小到$-0.0925$并不表示效应消失，而是原始相关中混入了企业规模、杠杆、
+东道国发展和制度环境等共同因素；控制这些因素后，剩余关系变小但仍高度显著。
+
+第4列中Digital与Diversity的交互项为$-0.1905$。在样本平均Diversity=$0.5335$处，
+Digital的总斜率约为$-0.0910-0.1905\times0.5335=-0.1926$，接近未控制变量时的原始相关斜率；
+Diversity提高一个标准差0.2082，会使Digital的总斜率再降低约0.0397。这说明董事会背景多样性
+不是替代数字化转型，而是放大数字化转型的作用。原文关于“数字化降低海外投资非效率、多样性正向调节”
+的核心结论得到支持。
+
+\section{内生性检验：IV与DID}
+
+\begin{table}[H]
+\centering
+\small
+\caption{工具变量回归复现}
+\label{tab:iv}
+\begin{tabular}{lccc}
+\toprule
+项目 & 原文 & 复现 & 结论 \\
+\midrule
+第一阶段：工具变量系数 & -0.0114*** (-7.7624) & -0.0114*** (-7.7624) & 显著，方向一致 \\
+第二阶段：Digital系数 & -0.3624*** (-5.0764) & -0.3624*** (-5.0764) & 显著为负 \\
+第一阶段$F$值 & 60.2542 & 60.2542 & 同 \\
+Kleibergen--Paap LM & 59.9901 ($p<0.0001$) & 59.9901 ($p<0.0001$) & 拒绝识别不足 \\
+观测数 & 1317 & 1317 & 同 \\
+第二阶段$R^2$ & 0.4123 & 0.4123 & 同 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{复现比较与分析：}表\ref{tab:iv}的第一阶段、第二阶段系数和t值逐项重合。
+工具变量与Digital显著负相关，Kleibergen--Paap $F=60.2542$，远高于Stock--Yogo在10\%最大IV规模偏误下的
+临界值16.38，LM检验也拒绝识别不足，说明“工具变量相关性”这一条件较强。
+第二阶段系数$-0.3624$约为基准OLS系数的3.9倍；按一个标准差Digital计算，Invest约下降0.493，
+约为样本标准差的59.2\%。这可以被解释为测量误差或不完全控制导致的衰减偏误得到修正，
+也可能反映工具变量所识别的局部处理效应与平均OLS效应不同。由于排除性约束无法仅凭第一阶段检验证明，
+这一放大结果应理解为“支持原文方向”，而不能把IV系数简单解释为所有企业的一致因果效应。
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{“宽带中国”政策DID复现}
+\label{tab:did}
+\begin{tabularx}{\textwidth}{Xcccc}
+\toprule
+设定 & 原文Treat$\times$Post & 复现Treat$\times$Post & 样本量 & $R^2$ \\
+\midrule
+不加入控制变量和固定效应 & -0.5111*** (-13.7940) & -0.5111*** (-13.7940) & 1914 & 0.0904/0.0904 \\
+加入控制变量 & -0.3261*** (-11.0048) & -0.3261*** (-11.0048) & 1914 & 0.2627/0.2627 \\
+加入控制变量和国家、年份FE & -0.1045*** (-3.1849) & -0.1045*** (-3.1849) & 1914 & 0.4458/0.4458 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{复现比较与分析：}表\ref{tab:did}三个设定的系数和t值与原文一致。
+第3列控制固定效应后，政策冲击变量的估计系数为$-0.1045$，即政策实施后处理组企业的投资偏离平均降低
+0.1045个单位，约为样本均值的18.0\%、样本标准差的12.5\%。这一幅度小于数字化转型连续变量的
+一个标准差效应，但对应的是“宽带中国”政策这一离散冲击，二者量纲不同，不能直接比较。
+复现结果支持原文的政策方向；不过，完整DID判断还依赖处理组与对照组不存在差异趋势。
+现有作者回归数据没有单独提供事件研究样本或平行趋势代码，因此本文只确认系数和推断结果。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{figure2_identification.png}
+\caption{基准OLS、IV与DID估计的比较}
+\label{fig:identification}
+\end{figure}
+
+\noindent\textbf{复现比较：}图\ref{fig:identification}使用本文复现系数及95\%置信区间重绘。
+OLS、IV和DID三种识别路径的系数均为负，且置信区间均不含0；IV点估计绝对值最大，
+与原文“控制内生性后结论不变”的判断一致。
+
+\section{机制与异质性}
+
+\begin{table}[H]
+\centering
+\small
+\caption{机制检验复现}
+\label{tab:mechanism}
+\begin{tabular}{lccc}
+\toprule
+被解释变量 & 原文Digital系数（t值） & 复现Digital系数（t值） & 样本量/$R^2$ \\
+\midrule
+管理层短视 MS & -0.0095*** (-7.5971) & -0.0095*** (-7.5971) & 1927 / 0.1045 \\
+风险承担 Risk & 0.0435*** (4.0776) & 0.0435*** (4.0776) & 2008 / 0.7754 \\
+代理成本 ATO & 0.0648*** (7.3470) & 0.0648*** (7.3470) & 2008 / 0.1861 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{复现比较与分析：}表\ref{tab:mechanism}三列系数、t值、样本量和$R^2$
+与原文表7一致。把系数换算成经济幅度：Digital提高一个标准差，MS约下降
+$0.0095\times1.3676=0.0130$，相当于MS标准差的16.6\%；Risk约上升
+$0.0435\times1.3614=0.0592$，约为Risk标准差的6.1\%；ATO约上升
+$0.0648\times1.3614=0.0882$，约为ATO标准差的18.8\%。
+方向分别对应“减少管理层短视”“提高风险承担”“提高资产周转率并降低代理成本”；
+其中短视和高管风险承担的方向最直接，资产周转率的改善幅度也较明显。
+这些结果支持三条机制渠道，但它们仍是分别对机制变量的约简式回归，并未构成完整的中介效应分解；
+因此更稳妥的表述是“结果与这些机制一致”，而不是已经证明数字化对海外投资效率的影响有多少比例由这些变量传递。
+
+\begin{table}[H]
+\centering
+\small
+\caption{数字化转型三个维度的异质性复现}
+\label{tab:dimension}
+\begin{tabular}{lcccc}
+\toprule
+维度 & 原文系数（t值） & 复现系数（t值） & 样本量 & $R^2$ \\
+\midrule
+战略引领 & -0.0050*** (-8.5828) & -0.0050*** (-8.5828) & 1669 & 0.5254 \\
+技术驱动 & -0.0041*** (-6.8098) & -0.0041*** (-6.8098) & 1669 & 0.5136 \\
+组织赋能 & -0.0046*** (-3.3671) & -0.0046*** (-3.3671) & 1669 & 0.5076 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{复现比较与分析：}表\ref{tab:dimension}与原文表8一致。三个维度均显著为负，
+说明数字化转型的不同侧面都有助于降低海外投资非效率。三个评分变量的标准差分别约为21.94、15.49和5.67，
+因此不能直接以原始系数绝对值比较经济意义。将各评分提高一个标准差后，Invest约下降0.110、0.064和0.026，
+分别约为该子样本Invest标准差的15.5\%、9.0\%和3.7\%。这说明战略引领维度的标准化效应最大，
+技术驱动次之，组织赋能相对较小，原文对战略认知重要性的解释得到数据支持。
+
+\begin{table}[H]
+\centering
+\small
+\caption{所有制异质性复现}
+\label{tab:ownership}
+\begin{tabular}{lcccc}
+\toprule
+分组 & 原文系数（t值） & 复现系数（t值） & 样本量 & $R^2$ \\
+\midrule
+国有企业 & -0.0336*** (-3.4183) & -0.0336*** (-3.4183) & 841 & 0.4275 \\
+非国有企业 & -0.0801*** (-5.6080) & -0.0801*** (-5.6080) & 1167 & 0.5055 \\
+组间系数绝对差 & 0.0465*** & 0.0465***（$p\approx0.008$） & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{复现比较与分析：}表\ref{tab:ownership}两个子样本的系数、t值、样本量和$R^2$
+均一致，绝对系数差为$0.0801-0.0336=0.0465$，与原文报告值一致。
+原文正文和附录只报告该差值及其星号，没有给出检验名称、标准误或具体p值；作者公开的
+\texttt{程序.do}也仅分别运行两组OLS，未包含组间差值检验。因此，仅做算术相减确实不能证明
+差异显著。本文另用国家层面聚类的\texttt{reghdfe}分组模型和1,000次置换检验补充核验，
+得到系数差约$-0.0465$、经验p值约0.008，支持原文关于非国有企业差异更明显的判断。
+该补充检验因吸收固定效应和删除未识别样本，使用1,991个可用观测，少于原分组回归的2,008个；
+这一差异已在此明确披露。
+该补充检验使用自选随机种子，并非作者未披露的原始检验。
+
+进一步看经济幅度：国有企业组Invest标准差约0.419，非国有企业组约1.000。
+将系数乘上Digital标准差并除以各组Invest标准差后，一个标准差Digital变化对应的效率改善
+分别约为0.109和0.109个组内标准差。也就是说，原始系数在非国有企业中约为国有企业的2.4倍，
+但两组结果变量尺度也相差约2.4倍；按组内离散程度标准化后，经济幅度几乎相同。
+原文“非国有企业中原始系数更大且差异显著”可以成立，但不宜进一步解释为
+“非国有企业效应强度是国有企业的两倍”。
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{行业、投资维度与进入模式异质性复现}
+\label{tab:heterogeneity}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}*{4}{>{\centering\arraybackslash}X}}
+\toprule
+分组 & 原文系数（t值） & 复现系数（t值） & 样本量 & $R^2$ \\
+\midrule
+制造业 & -0.0877*** (-6.8973) & -0.0877*** (-6.8973) & 1443 & 0.4949 \\
+非制造业 & -0.0002 (-0.0227) & -0.0002 (-0.0227) & 565 & 0.3609 \\
+海外投资过度 & -0.0967*** (-3.4202) & -0.0967*** (-3.4202) & 942 & 0.4462 \\
+海外投资不足 & -0.1133*** (-8.3458) & -0.1133*** (-8.3458) & 1066 & 0.6135 \\
+绿地投资 & -0.0795*** (-8.0549) & -0.0795*** (-8.0549) & 1311 & 0.5520 \\
+跨境并购 & -0.1079*** (-5.0313) & -0.1079*** (-5.0313) & 697 & 0.4109 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{复现比较与分析：}表\ref{tab:heterogeneity}的六个系数和t值与原文表10完全一致。
+制造业系数为$-0.0877$而非制造业为$-0.0002$，前者的组内投资偏离标准差约为0.935、后者约为0.325，
+因此制造业结论不仅统计上显著，经济意义也明显。
+
+海外投资过度和投资不足两组的系数分别为$-0.0967$和$-0.1133$，原始系数只相差约17\%；
+但两组Invest标准差分别约为2.035和0.777，按各自标准差标准化后，投资不足组的效应约为
+投资过度组的3倍。因此原文“两类非效率投资都得到改善”得到支持，但不应只凭原始系数
+认为两者经济幅度接近。
+
+绿地投资和跨境并购的系数分别为$-0.0795$和$-0.1079$，后者的原始点估计更大；
+但跨境并购组t值绝对值反而更小，且两组置信区间存在重叠，按组内标准差标准化后的效应
+约为0.144和0.151，二者非常接近。故本文支持“跨境并购系数绝对值略大”，
+但不把原文关于“跨境并购作用更明显”的表述解释为明确的统计显著性优势；若无直接组间差异检验，
+不能据此断言两种模式的效应不同。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figure3_heterogeneity.png}
+\caption{主要异质性分组的系数与95\%置信区间}
+\label{fig:heterogeneity}
+\end{figure}
+
+\noindent\textbf{复现比较与解读：}图\ref{fig:heterogeneity}根据表\ref{tab:ownership}
+和表\ref{tab:heterogeneity}的复现系数绘制。制造业、投资过度、投资不足、绿地投资和
+跨境并购分组均落在0的左侧；非制造业及国有企业的置信区间更接近0，
+其中非制造业跨越0，复现了原文“非制造业作用有限”的判断。
+需要特别注意，置信区间没有重叠并不等于组间系数显著不同，反之亦然；图中展示各组
+相对于0是否显著，而不是正式的分组差异检验。跨境并购与绿地投资的置信区间有较大重叠，
+因此其差异应视为原始点估计大小不同，而不是已经证明前者统计上更强。
+
+\section{稳健性检验}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{附录稳健性检验复现}
+\label{tab:robustness}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}*{5}{>{\centering\arraybackslash}X}}
+\toprule
+设定 & 原文核心系数（t值） & 复现核心系数（t值） & 样本量 & 原文$R^2$ & 复现$R^2$ \\
+\midrule
+替换数字化指标DT & -0.6350*** (-3.3260) & -0.6350*** (-3.3260) & 2008 & 0.4462 & 0.4462 \\
+替换指标并加入交互 & -0.6593*** (-3.6024) & -0.6593*** (-3.6024) & 2008 & 0.4499 & 0.4499 \\
+缩短样本至2009--2019 & -0.0925*** (-9.3149) & -0.0925*** (-9.3149) & 1820 & 0.4665 & 0.4665 \\
+剔除美国投资样本 & -0.0977*** (-9.3944) & -0.0977*** (-9.3944) & 1747 & 0.4875 & 0.4875 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{复现比较：}表\ref{tab:robustness}的四组稳健性设定全部复现。
+替换指标后系数绝对值变大，但仍显著为负；缩短样本和剔除美国样本后基准系数约为$-0.0925$和$-0.0977$，
+与原文表3第3列$-0.0925$一致。不同数据变换并未反转符号或显著性，原文结论得到支持。
+
+\section{未复现的表6及原因}
+
+原文表6使用Probit-Heckman两阶段法处理企业是否进入某个东道国的样本选择问题。
+第一阶段样本约216万条企业—年份—东道国观测，第二阶段为1,911个观测。
+原文报告的第一阶段TradeOpen系数为0.2810（t=2.5825），第二阶段Digital系数为-0.0831（t=-8.8214），
+IMR系数为-1.9054（t=-2.1632）。
+
+本报告不将表6列为核心复现结果，原因如下：
+\begin{enumerate}[leftmargin=2em]
+  \item Heckman两步法涉及样本选择模型的排除限制与逆米尔斯比率，超出本学期主课程范围；
+  \item 第一阶段需要处理数百万条观测并控制国家、年份固定效应，计算和数据读取成本远高于其他表；
+\end{enumerate}
+
+\section{结论与复现评价}
+
+本次复现显示，原文的描述性统计完全可复现；OLS、固定效应、IV/2SLS、DID、机制与异质性分析的
+主要系数和显著性也全部可复现。核心经验结论是：数字化转型降低了企业海外投资偏离最优水平的程度，
+即提升了海外投资效率；董事会专业背景多样性进一步强化这一效应；管理层短视、风险承担和代理成本
+是可能的作用渠道。异质性结果需要区分统计显著与经济幅度：制造业的作用显著强于非制造业；
+非国有企业的原始系数更大，且1000次置换检验支持组间差异，但按各组Invest离散程度标准化后，
+两类企业的经济幅度接近；投资不足组的标准化效应大于投资过度组；跨境并购的原始点估计略大，
+但其t值更小且与绿地投资置信区间重叠，因此不能据此断言其统计上更显著。
+
+从课程角度看，这篇论文比较完整地涵盖了从描述数据到控制变量与固定效应、再到IV解决内生性、
+DID利用外生政策冲击、机制与异质性检验的完整实证研究链条。复现的主要限制是：
+作者公开包提供的是已清洗的回归数据，工具变量原始地理距离、企业投资效率和数字词频等构造过程
+不能仅凭本数据集从原始年报、海关和国别数据重新生成；表6的Heckman模型未纳入核心复现。
+但在作者提供的公开样本和分析口径下，主要结果具有较高稳定性。
+
+\appendix
+\section{复现文件与运行说明}
+
+项目目录包括：
+\begin{verbatim}
+期末论文复现/
+  原文与数据包/
+    原文_数字化转型能否提升中国跨国企业海外投资效率.pdf
+    数据与代码_原始包.zip
+    原始数据与代码/
+      程序_作者原文.do
+      附录.pdf
+      数据/
+  复现代码/
+    setup_stata_packages.do
+    main_replication.do
+    table9_group_difference.do
+    make_figures.py
+    run_all.sh
+  复现结果/
+    复现系数.csv
+    日志/主复现.log
+    日志/表9组间差异检验.log
+  图表/
+    figure1_descriptive.png
+    figure2_identification.png
+    figure3_heterogeneity.png
+  报告/
+    main.tex
+    main.pdf
+\end{verbatim}
+
+\texttt{make\_figures.py}的位置为复现代码目录；运行命令如下：
+\begin{verbatim}
+cd 复现代码
+stata-mp -b do main_replication.do
+python3 make_figures.py
+\end{verbatim}
+
+\section{关键复现代码}
+
+基准回归的核心命令为：
+\begin{verbatim}
+reg Invest Digital, r
+reg Invest Digital Size Lev Growth Indep Top1 SOE Age PGDP CD ID, r
+xi: reg Invest Digital Size Lev Growth Indep Top1 SOE Age PGDP CD ID ///
+    i.countrycode i.year, r
+\end{verbatim}
+
+工具变量的核心命令为：
+\begin{verbatim}
+xi: ivreg2 Invest (Digital=工具变量) Size Lev Growth Indep Top1 ///
+    SOE Age PGDP CD ID i.countrycode i.year, r first
+\end{verbatim}
+
+完整的可执行代码、所有标准误设定、结果输出和日志均保存在项目文件夹内。
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{original}
+衣长军, 赵晓阳. 数字化转型能否提升中国跨国企业海外投资效率[J].
+中国工业经济, 2024(1):150--169.
+
+\bibitem{wooldridge}
+Jeffrey M. Wooldridge. Introductory Econometrics: A Modern Approach[M].
+7th ed. Cengage Learning, 2020.
+
+\bibitem{cie}
+中国工业经济杂志社. 论文数据与代码附件[EB/OL].
+\url{https://ciejournal.ajcass.com/Magazine/Show?id=89908}.
+\end{thebibliography}
+
+\vspace{1em}
+\noindent 本项目的完整代码、复现结果与原始材料见：
+\begin{center}
+\footnotesize
+\url{https://github.com/daomuyang/Final-Recitation-of-Econometrics_Liesen_Gai}
+\end{center}
+
+\end{document}

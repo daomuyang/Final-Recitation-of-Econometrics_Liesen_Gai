@@ -1,0 +1,16 @@
+\contentsline {section}{\numberline {1}复现对象与选择理由}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}论文信息}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}为何选择该文}{3}{subsection.1.2}%
+\contentsline {section}{\numberline {2}数据、变量与识别策略}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}数据来源}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}计量模型}{5}{subsection.2.2}%
+\contentsline {section}{\numberline {3}复现环境与完整性}{5}{section.3}%
+\contentsline {section}{\numberline {4}描述性统计}{6}{section.4}%
+\contentsline {section}{\numberline {5}基准回归与调节效应}{7}{section.5}%
+\contentsline {section}{\numberline {6}内生性检验：IV与DID}{7}{section.6}%
+\contentsline {section}{\numberline {7}机制与异质性}{9}{section.7}%
+\contentsline {section}{\numberline {8}稳健性检验}{11}{section.8}%
+\contentsline {section}{\numberline {9}未复现的表6及原因}{12}{section.9}%
+\contentsline {section}{\numberline {10}结论与复现评价}{12}{section.10}%
+\contentsline {section}{\numberline {A}复现文件与运行说明}{12}{appendix.A}%
+\contentsline {section}{\numberline {B}关键复现代码}{13}{appendix.B}%

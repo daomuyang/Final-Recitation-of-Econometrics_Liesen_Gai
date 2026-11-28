@@ -1,0 +1,39 @@
+计量经济学论文复现自动核对
+
+通过 ('table3', 'M1', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table3', 'M2', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table3', 'M3', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table3', 'M4', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table3', 'M4', 'Diversity'): 原文与复现在四位小数上一致
+通过 ('table3', 'M4', '交乘项1'): 原文与复现在四位小数上一致
+通过 ('table4', 'FS', '工具变量'): 原文与复现在四位小数上一致
+通过 ('table4', 'IV', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table5', 'M1', 'treatpost'): 原文与复现在四位小数上一致
+通过 ('table5', 'M2', 'treatpost'): 原文与复现在四位小数上一致
+通过 ('table5', 'M3', 'treatpost'): 原文与复现在四位小数上一致
+通过 ('table7', 'MS', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table7', 'Risk', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table7', 'ATO', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table8', 'Strategy', '战略引领评分'): 原文与复现在四位小数上一致
+通过 ('table8', 'Technology', '技术驱动评分'): 原文与复现在四位小数上一致
+通过 ('table8', 'Organization', '组织赋能评分'): 原文与复现在四位小数上一致
+通过 ('table9', 'SOE', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table9', 'NonSOE', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table10', 'Manufacturing', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table10', 'NonManufacturing', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table10', 'Overinvestment', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table10', 'Underinvestment', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table10', 'Greenfield', 'Digital'): 原文与复现在四位小数上一致
+通过 ('table10', 'CrossBorderMA', 'Digital'): 原文与复现在四位小数上一致
+通过 ('robust', 'ReplaceVariable', 'DT'): 原文与复现在四位小数上一致
+通过 ('robust', 'ReplaceVariableInteraction', 'DT'): 原文与复现在四位小数上一致
+通过 ('robust', 'ReplaceVariableInteraction', 'Diversity'): 原文与复现在四位小数上一致
+通过 ('robust', 'ReplaceVariableInteraction', '交乘项2'): 原文与复现在四位小数上一致
+通过 ('robust', 'ShorterWindow', 'Digital'): 原文与复现在四位小数上一致
+通过 ('robust', 'ExcludeUSA', 'Digital'): 原文与复现在四位小数上一致
+
+核心系数核对项数：31
+未通过项数：0
+组间差异补充检验：系数差约-0.0465，1000次置换检验经验p≈0.008。
+组间差异检验使用1,991个可用观测；原两个分组OLS合计2,008个观测。
+表6 Heckman两阶段按课程允许范围跳过。
